@@ -10,8 +10,8 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   const navLinks = [
-    { href: '/#workflow-demo', label: 'Demo' },
-    { href: '/services', label: 'Services' },
+    { href: '/#workflow-demo', label: 'Demos' },
+    { href: '/services', label: 'Services & pricing' },
     { href: 'https://helpables.shop/', label: 'Store' },
     { href: '/blog', label: 'Blog' },
     { href: '/contact', label: 'Contact' },

@@ -141,12 +141,12 @@ function ContactContent() {
       <div className="container-custom grid gap-8 py-14 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
         <div>
           <h1 className="max-w-lg text-4xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-5xl">
-            {offer?.title || 'Tell us about your workflow'}
+            {offer?.title || 'Tell us about your project'}
           </h1>
           <p className="mt-4 max-w-lg text-lg leading-8 text-slate-600 dark:text-slate-300">
-            {offer?.description || 'Tell us where leads get stuck today. We can discuss one workflow and agree what a useful next step would look like.'}
+            {offer?.description || 'Tell us what you need to build, how your team works today, and what would make a first milestone useful.'}
           </p>
-          {offer && <p className="mt-4 font-semibold text-slate-800 dark:text-slate-100">{offer.price} USD {offer.basis} · indicative</p>}
+          {offer && <p className="mt-4 font-semibold text-slate-800 dark:text-slate-100">{offer.price} USD · {offer.basis}</p>}
           <a className="mt-6 inline-flex font-semibold text-emerald-800 hover:underline dark:text-emerald-300" href="mailto:support@helpables.org">
             support@helpables.org
           </a>

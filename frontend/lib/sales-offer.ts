@@ -1,50 +1,42 @@
-export const consultationHref = '/contact?tab=booking';
+import engineeringOffers from './engineering-offers.json';
 
-export const offers = [
-  {
-    id: 'discovery',
-    title: 'Workflow discovery',
-    subject: 'Workflow discovery inquiry',
-    price: '$350',
-    basis: 'fixed fee',
-    description: 'Map one lead workflow and leave with a prioritized list of fixes, a proposed scope, and a clear next step.',
-    linkText: 'Ask about discovery',
-  },
-  {
-    id: 'implementation',
-    title: 'Implementation',
-    subject: 'Workflow implementation inquiry',
-    price: '$1,500+',
-    basis: 'per project',
-    description: 'Connect the form, CRM, and notifications for one agreed workflow. Includes testing and a handoff your team can use.',
-    linkText: 'Discuss implementation',
-  },
-  {
-    id: 'support',
-    title: 'Ongoing support',
-    subject: 'Workflow support inquiry',
-    price: '$500+',
-    basis: 'per month',
-    description: 'Monitor failures, review response and handoff metrics, and make agreed improvements as the workflow changes.',
-    linkText: 'Discuss support',
-  },
-] as const;
+export const consultationHref = '/contact?tab=booking';
+export const blueprintStoreHref = 'https://helpables.shop/products/ai-discovery-blueprint';
+
+export const offers = engineeringOffers.map(offer => ({
+  ...offer,
+  subject: `${offer.title} inquiry`,
+  linkText: offer.id === 'discovery' ? 'Request a blueprint' : 'Request a quote',
+}));
 
 export const capabilities = [
   {
-    title: 'Capture inquiries in one place',
-    description: 'Connect your website forms to the inbox or CRM your team already uses, with a record of each request.',
+    title: 'Keep long-running work recoverable',
+    description: 'Run intake or approvals from events. Record where each job stopped so a retry or replay can pick up there. Measure recovery rate and duplicate actions.',
   },
   {
-    title: 'Make the handoff clear',
-    description: 'Assign an owner, send an internal alert, and define when to follow up so new work has a clear next step.',
+    title: 'Use what was true at decision time',
+    description: 'Combine context streams, persistent memory, temporal knowledge graphs, or hybrid retrieval for changing policies and orders. Test whether the answer uses the correct version and source.',
   },
   {
-    title: 'See when something fails',
-    description: 'Track delivery status, retry temporary failures safely, and keep a record your team can review.',
+    title: 'Give agents bounded access to tools',
+    description: 'Connect approved tools through MCP, or coordinate tasks through A2A when supported. Use an agent harness with scoped permissions and human approval. Check blocked actions and unapproved access.',
   },
-] as const;
+  {
+    title: 'Control cost and verify outputs',
+    description: 'Route simple tasks to a lower-cost model and escalate uncertain cases. Compare cost per task, evaluate outputs against examples, and review changes before deploying.',
+  },
+  {
+    title: 'Turn documents and images into reviewable work',
+    description: 'Extract fields from PDFs or images and route low-confidence results to staff. Track field accuracy and how often a person needs to intervene.',
+  },
+  {
+    title: 'Release small changes with evidence',
+    description: 'Deliver source and tests for one agreed milestone. Track passing acceptance checks, keep secrets outside the code, and document how to roll back.',
+  },
+];
 
 export function getOffer(id: string | null) {
-  return offers.find((offer) => offer.id === id);
+  const currentId = id === 'implementation' ? 'automation' : id === 'support' ? 'managed' : id;
+  return offers.find(offer => offer.id === currentId);
 }
