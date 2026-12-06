@@ -35,6 +35,7 @@ module.exports = ({ strapi }) => {
           `<p><strong>Email:</strong> ${escapeHtml(submission.email)}</p>`,
           submission.phone ? `<p><strong>Phone:</strong> ${escapeHtml(submission.phone)}</p>` : '',
           `<p><strong>Subject:</strong> ${escapeHtml(submission.subject || 'No Subject')}</p>`,
+          submission.leadSource === 'shopify_storefront' ? '<p><strong>Referral:</strong> Helpables Shopify storefront</p>' : '',
           `<p><strong>Message:</strong></p><p>${escapeHtml(submission.message).replace(/\r?\n/g, '<br>')}</p>`,
           `<hr><p><small>Submitted at: ${new Date(submission.createdAt).toLocaleString()}</small></p>`,
         ].join('\n'),

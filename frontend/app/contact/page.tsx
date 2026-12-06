@@ -1,14 +1,19 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, Suspense, type FormEvent } from 'react';
+import { useEffect, useState, Suspense, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import CalendlyWidget from '@/components/CalendlyWidget';
-import { consultationHref, getOffer } from '@/lib/sales-offer';
+import { getOffer } from '@/lib/sales-offer';
 
 const previewReadOnly = process.env.NEXT_PUBLIC_PREVIEW_READ_ONLY === '1';
 const cmsUrl = process.env.NEXT_PUBLIC_STRAPI_URL
   || (process.env.NODE_ENV === 'development' ? 'http://localhost:1337' : '');
+const storefrontTags = {
+  utm_source: 'helpables_shop',
+  utm_medium: 'referral',
+  utm_campaign: 'software_storefront',
+} as const;
 
 const fields = [
   { name: 'name', label: 'Name', type: 'text', autoComplete: 'name', required: true },
@@ -17,12 +22,15 @@ const fields = [
   { name: 'subject', label: 'Subject (optional)', type: 'text' },
 ] as const;
 
-function ContactForm({ initialSubject }: { initialSubject: string }) {
+function ContactForm({ initialSubject, fromStorefront }: { initialSubject: string; fromStorefront: boolean }) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => setReady(true), []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (previewReadOnly || status === 'loading') return;
+    if (previewReadOnly || !ready || status === 'loading') return;
 
     const values = new FormData(event.currentTarget);
     const data = {
@@ -31,6 +39,7 @@ function ContactForm({ initialSubject }: { initialSubject: string }) {
       phone: String(values.get('phone') ?? '').trim(),
       subject: String(values.get('subject') ?? '').trim(),
       message: String(values.get('message') ?? '').trim(),
+      ...(fromStorefront ? { leadSource: 'shopify_storefront' } : {}),
     };
 
     setStatus('loading');
@@ -61,7 +70,7 @@ function ContactForm({ initialSubject }: { initialSubject: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} aria-label="Project inquiry" className="space-y-5">
+    <form method="post" onSubmit={handleSubmit} aria-label="Project inquiry" className="space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
         {fields.map((field) => (
           <div key={field.name}>
@@ -99,7 +108,7 @@ function ContactForm({ initialSubject }: { initialSubject: string }) {
       <p className="text-sm text-slate-600 dark:text-slate-300">
         We use these details to respond to your inquiry. <Link href="/privacy" className="font-medium underline">Privacy policy</Link>
       </p>
-      <button type="submit" disabled={status === 'loading'} className="sales-button">
+      <button type="submit" disabled={!ready || status === 'loading'} className="sales-button">
         {status === 'loading' ? 'Sending…' : 'Send inquiry'}
       </button>
     </form>
@@ -110,8 +119,13 @@ function ContactContent() {
   const params = useSearchParams();
   const offer = getOffer(params.get('offer'));
   const activeTab = params.get('tab') === 'booking' ? 'booking' : 'message';
-  const messageHref = offer ? `/contact?offer=${offer.id}` : '/contact';
-  const bookingHref = offer ? `${messageHref}&tab=booking` : consultationHref;
+  const fromStorefront = Object.entries(storefrontTags).every(([key, value]) => params.get(key) === value);
+  const query = new URLSearchParams(fromStorefront ? storefrontTags : {});
+  if (offer) query.set('offer', offer.id);
+  const messageQuery = query.toString();
+  const messageHref = messageQuery ? `/contact?${messageQuery}` : '/contact';
+  query.set('tab', 'booking');
+  const bookingHref = `/contact?${query}`;
 
   if (previewReadOnly) {
     return (
@@ -156,9 +170,9 @@ function ContactContent() {
             ))}
           </div>
           <div hidden={activeTab !== 'message'}>
-            <ContactForm key={offer?.id ?? 'general'} initialSubject={offer?.subject ?? ''} />
+            <ContactForm key={offer?.id ?? 'general'} initialSubject={offer?.subject ?? ''} fromStorefront={fromStorefront} />
           </div>
-          {activeTab === 'booking' && <CalendlyWidget />}
+          {activeTab === 'booking' && <CalendlyWidget attribution={fromStorefront ? storefrontTags : undefined} />}
         </section>
       </div>
     </div>

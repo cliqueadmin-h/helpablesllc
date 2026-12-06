@@ -32,6 +32,10 @@
       "type": "text",
       "required": true
     },
+    "leadSource": {
+      "type": "enumeration",
+      "enum": ["shopify_storefront"]
+    },
     "status": {
       "type": "enumeration",
       "enum": ["new", "read", "replied", "closed"],

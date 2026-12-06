@@ -4,9 +4,16 @@ import { useEffect } from 'react';
 
 interface CalendlyWidgetProps {
   url?: string;
+  attribution?: Readonly<Record<string, string>>;
 }
 
-export default function CalendlyWidget({ url = 'https://calendly.com/cliqueadmin-helpables/30min' }: CalendlyWidgetProps) {
+export default function CalendlyWidget({ url = 'https://calendly.com/cliqueadmin-helpables/30min', attribution }: CalendlyWidgetProps) {
+  const calendarUrl = new URL(url);
+  calendarUrl.searchParams.set('hide_gdpr_banner', '1');
+  calendarUrl.searchParams.set('primary_color', '3b82f6');
+  for (const [key, value] of Object.entries(attribution ?? {})) {
+    calendarUrl.searchParams.set(key, value);
+  }
   useEffect(() => {
     // Load Calendly script
     const script = document.createElement('script');
@@ -36,7 +43,7 @@ export default function CalendlyWidget({ url = 'https://calendly.com/cliqueadmin
       {/* Calendly Inline Widget */}
       <div 
         className="calendly-inline-widget" 
-        data-url={`${url}?hide_gdpr_banner=1&primary_color=3b82f6`}
+        data-url={calendarUrl.toString()}
         style={{ minWidth: 0, height: '700px' }}
       />
       
