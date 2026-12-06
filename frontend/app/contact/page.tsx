@@ -96,7 +96,7 @@ function ContactForm({ initialSubject, fromStorefront }: { initialSubject: strin
           required
           rows={5}
           className="sales-field"
-          placeholder="What happens when a new lead comes in today?"
+          placeholder="What should the software do, and how will you know it works?"
         />
       </div>
       {status === 'error' && (
