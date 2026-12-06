@@ -127,15 +127,6 @@ function ContactContent() {
   query.set('tab', 'booking');
   const bookingHref = `/contact?${query}`;
 
-  if (previewReadOnly) {
-    return (
-      <div className="container-custom py-14">
-        <h1 className="text-4xl font-semibold">Contact Helpables</h1>
-        <p className="mt-4">This preview is read-only. Messages and bookings are disabled.</p>
-      </div>
-    );
-  }
-
   return (
     <div className="sales-hero min-h-[70vh] bg-[#f9faf9] dark:bg-[#0c1519]">
       <div className="container-custom grid gap-8 py-14 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
@@ -147,9 +138,11 @@ function ContactContent() {
             {offer?.description || 'Tell us what you need to build, how your team works today, and what would make a first milestone useful.'}
           </p>
           {offer && <p className="mt-4 font-semibold text-slate-800 dark:text-slate-100">{offer.price} USD · {offer.basis}</p>}
-          <a className="mt-6 inline-flex font-semibold text-emerald-800 hover:underline dark:text-emerald-300" href="mailto:support@helpables.org">
-            support@helpables.org
-          </a>
+          {!previewReadOnly && (
+            <a className="mt-6 inline-flex font-semibold text-emerald-800 hover:underline dark:text-emerald-300" href="mailto:support@helpables.org">
+              support@helpables.org
+            </a>
+          )}
         </div>
 
         <section aria-label="Contact options" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-[#101e22] sm:p-7">
@@ -169,10 +162,16 @@ function ContactContent() {
               </Link>
             ))}
           </div>
-          <div hidden={activeTab !== 'message'}>
-            <ContactForm key={offer?.id ?? 'general'} initialSubject={offer?.subject ?? ''} fromStorefront={fromStorefront} />
-          </div>
-          {activeTab === 'booking' && <CalendlyWidget attribution={fromStorefront ? storefrontTags : undefined} />}
+          {previewReadOnly ? (
+            <p className="text-sm text-slate-600 dark:text-slate-300">This preview is read-only. Messages and bookings are disabled.</p>
+          ) : (
+            <>
+              <div hidden={activeTab !== 'message'}>
+                <ContactForm key={offer?.id ?? 'general'} initialSubject={offer?.subject ?? ''} fromStorefront={fromStorefront} />
+              </div>
+              {activeTab === 'booking' && <CalendlyWidget attribution={fromStorefront ? storefrontTags : undefined} />}
+            </>
+          )}
         </section>
       </div>
     </div>
