@@ -45,11 +45,22 @@ function ContactForm({ initialSubject, fromStorefront }: { initialSubject: strin
     setStatus('loading');
     try {
       if (!cmsUrl || !data.name || !data.message) throw new Error('Inquiry unavailable or incomplete');
-      const response = await fetch(`${cmsUrl.replace(/\/$/, '')}/api/contact-submissions`, {
+      const endpoint = `${cmsUrl.replace(/\/$/, '')}/api/contact-submissions`;
+      const sendInquiry = (inquiry: typeof data) => fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ data }),
+        body: JSON.stringify({ data: inquiry }),
       });
+      let response = await sendInquiry(data);
+      if (data.leadSource && response.status === 400) {
+        // Older Strapi versions can reject the new attribution field before saving any inquiry.
+        const issue = (await response.json().catch(() => null))?.error;
+        if (issue?.name === 'ValidationError' &&
+            (issue.details?.key === 'leadSource' || issue.message === 'Invalid key leadSource')) {
+          const { leadSource, ...inquiry } = data;
+          response = await sendInquiry(inquiry);
+        }
+      }
       if (!response.ok) throw new Error('Inquiry was not accepted');
       setStatus('success');
     } catch {
