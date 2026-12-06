@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import EngineeringDemo from '@/components/EngineeringDemo';
 import { CapabilitySection, ConsultationSection, FaqSection, PricingSection } from '@/components/SalesSections';
 import { consultationHref } from '@/lib/sales-offer';
 
@@ -7,7 +6,7 @@ export default function Home() {
   return (
     <div className="bg-[#f9faf9] dark:bg-[#0c1519]">
       <section className="sales-hero">
-        <div className="container-custom grid items-center gap-8 py-14 sm:py-20 lg:grid-cols-[1.04fr_1fr] lg:gap-14 lg:py-24">
+        <div className="container-custom py-14 sm:py-20 lg:py-24">
           <div>
             <p className="mb-4 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
               For startups, solopreneurs, and small teams
@@ -27,7 +26,6 @@ export default function Home() {
               </a>
             </div>
           </div>
-          <EngineeringDemo />
         </div>
       </section>
 

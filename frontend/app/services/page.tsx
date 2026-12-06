@@ -32,9 +32,6 @@ export default function ServicesPage() {
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-4">
             <Link href={consultationHref} className="sales-button">Discuss a project <span aria-hidden="true">→</span></Link>
-            <Link href="/#workflow-demo" className="rounded-sm font-semibold text-emerald-800 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600 dark:text-emerald-300">
-              Try the engineering demos
-            </Link>
           </div>
         </div>
       </section>
