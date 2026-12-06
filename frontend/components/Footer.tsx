@@ -23,7 +23,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-gray-400 mb-4 max-w-md">
-              Lead capture, follow-up, and reliable handoffs for small service businesses.
+              AI-native software engineering for startups, solopreneurs, and small teams.
             </p>
             <div className="flex space-x-4">
               <a
@@ -62,7 +62,12 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/services" className="text-gray-400 hover:text-primary transition-colors">
-                  Services
+                  Services & pricing
+                </Link>
+              </li>
+              <li>
+                <Link href="https://helpables.shop/" className="text-gray-400 hover:text-primary transition-colors">
+                  Store
                 </Link>
               </li>
               <li>

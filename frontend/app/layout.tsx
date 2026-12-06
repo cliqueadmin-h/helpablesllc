@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Poppins } from "next/font/google";
 import "./globals.css";
+import "./engineering-demo.css";
 import ClientLayout from "@/components/ClientLayout";
 
 const inter = Inter({ 
@@ -16,8 +17,8 @@ const poppins = Poppins({
   display: "swap",
 });
 
-const title = "Helpables | Lead Workflow Automation for Service Businesses";
-const description = "Helpables connects your website, inbox, and CRM so your team can track inquiries, follow up, and see when a handoff fails.";
+const title = "Helpables | Affordable AI & Software Engineering";
+const description = "AI-native software engineering for startups and small businesses. Explore scoped automation, prototypes, AI agents, and a $49 discovery blueprint.";
 
 export const metadata: Metadata = {
   title,

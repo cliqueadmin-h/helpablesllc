@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import LeadWorkflowDemo from '@/components/LeadWorkflowDemo';
-import { CapabilitySection, ConsultationSection, PricingSection } from '@/components/SalesSections';
+import EngineeringDemo from '@/components/EngineeringDemo';
+import { CapabilitySection, ConsultationSection, FaqSection, PricingSection } from '@/components/SalesSections';
 import { consultationHref } from '@/lib/sales-offer';
 
 export default function Home() {
@@ -10,27 +10,28 @@ export default function Home() {
         <div className="container-custom grid items-center gap-8 py-14 sm:py-20 lg:grid-cols-[1.04fr_1fr] lg:gap-14 lg:py-24">
           <div>
             <p className="mb-4 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
-              Automation for small service businesses
+              For startups, solopreneurs, and small teams
             </p>
             <h1 className="max-w-2xl text-[2.65rem] font-semibold leading-[1.05] tracking-[-0.055em] text-slate-950 dark:text-white sm:text-6xl lg:text-[4rem]">
-              Give every inquiry a clear next step.
+              Build useful AI and software, one milestone at a time.
             </h1>
             <p className="mt-5 max-w-lg text-lg leading-8 text-slate-600 dark:text-slate-300">
-              We connect your website, inbox, and CRM so your team can track new leads, follow up, and see when a handoff fails.
+              Get engineering help for one workflow, prototype, or feature. Start with a $49 blueprint and grow the scope when you’re ready.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-4">
               <Link href={consultationHref} className="sales-button">
-                Book a free consultation <span aria-hidden="true">→</span>
+                Discuss a project <span aria-hidden="true">→</span>
               </Link>
               <a href="#pricing" className="rounded-sm font-semibold text-emerald-800 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600 dark:text-emerald-300">
                 See pricing
               </a>
             </div>
           </div>
-          <LeadWorkflowDemo />
+          <EngineeringDemo />
         </div>
       </section>
 
+      <PricingSection />
       <CapabilitySection />
 
       <section className="border-t border-slate-200 py-14 dark:border-slate-800 sm:py-16">
@@ -50,7 +51,7 @@ export default function Home() {
         </div>
       </section>
 
-      <PricingSection />
+      <FaqSection />
       <ConsultationSection />
     </div>
   );

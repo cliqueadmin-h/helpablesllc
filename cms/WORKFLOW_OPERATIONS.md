@@ -14,4 +14,6 @@ When a handler supports safe replays, provide a `replayWindowMs` bounded by the 
 
 Contact submissions still persist before notification. The handler reads the existing submission, uses the same internal recipient and reply-to, and sends through Resend. It records each delivery operation once. A successful delivery remains protected against repeats even after the provider's idempotency window ends.
 
+The optional `leadSource` field records the known Helpables Shopify referral. The notification includes a storefront label for that source. Deploy the CMS schema before the frontend starts sending the new field. Existing submissions and untagged inquiries can leave it empty.
+
 Use `npm run strapi -- console` in an authorized backend shell. For a failed contact notification, review its execution record and run `await strapi.service('api::contact-submission.workflow-notification').replay('<execution-id>')`. The handler uses a 23-hour replay window. Leave older executions for manual reconciliation against Resend delivery history.

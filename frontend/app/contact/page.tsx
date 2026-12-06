@@ -1,14 +1,19 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, Suspense, type FormEvent } from 'react';
+import { useEffect, useState, Suspense, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import CalendlyWidget from '@/components/CalendlyWidget';
-import { consultationHref, getOffer } from '@/lib/sales-offer';
+import { getOffer } from '@/lib/sales-offer';
 
 const previewReadOnly = process.env.NEXT_PUBLIC_PREVIEW_READ_ONLY === '1';
 const cmsUrl = process.env.NEXT_PUBLIC_STRAPI_URL
   || (process.env.NODE_ENV === 'development' ? 'http://localhost:1337' : '');
+const storefrontTags = {
+  utm_source: 'helpables_shop',
+  utm_medium: 'referral',
+  utm_campaign: 'software_storefront',
+} as const;
 
 const fields = [
   { name: 'name', label: 'Name', type: 'text', autoComplete: 'name', required: true },
@@ -17,12 +22,15 @@ const fields = [
   { name: 'subject', label: 'Subject (optional)', type: 'text' },
 ] as const;
 
-function ContactForm({ initialSubject }: { initialSubject: string }) {
+function ContactForm({ initialSubject, fromStorefront }: { initialSubject: string; fromStorefront: boolean }) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => setReady(true), []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (previewReadOnly || status === 'loading') return;
+    if (previewReadOnly || !ready || status === 'loading') return;
 
     const values = new FormData(event.currentTarget);
     const data = {
@@ -31,16 +39,28 @@ function ContactForm({ initialSubject }: { initialSubject: string }) {
       phone: String(values.get('phone') ?? '').trim(),
       subject: String(values.get('subject') ?? '').trim(),
       message: String(values.get('message') ?? '').trim(),
+      ...(fromStorefront ? { leadSource: 'shopify_storefront' } : {}),
     };
 
     setStatus('loading');
     try {
       if (!cmsUrl || !data.name || !data.message) throw new Error('Inquiry unavailable or incomplete');
-      const response = await fetch(`${cmsUrl.replace(/\/$/, '')}/api/contact-submissions`, {
+      const endpoint = `${cmsUrl.replace(/\/$/, '')}/api/contact-submissions`;
+      const sendInquiry = (inquiry: typeof data) => fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ data }),
+        body: JSON.stringify({ data: inquiry }),
       });
+      let response = await sendInquiry(data);
+      if (data.leadSource && response.status === 400) {
+        // Older Strapi versions can reject the new attribution field before saving any inquiry.
+        const issue = (await response.json().catch(() => null))?.error;
+        if (issue?.name === 'ValidationError' &&
+            (issue.details?.key === 'leadSource' || issue.message === 'Invalid key leadSource')) {
+          const { leadSource, ...inquiry } = data;
+          response = await sendInquiry(inquiry);
+        }
+      }
       if (!response.ok) throw new Error('Inquiry was not accepted');
       setStatus('success');
     } catch {
@@ -61,7 +81,7 @@ function ContactForm({ initialSubject }: { initialSubject: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} aria-label="Project inquiry" className="space-y-5">
+    <form method="post" onSubmit={handleSubmit} aria-label="Project inquiry" className="space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
         {fields.map((field) => (
           <div key={field.name}>
@@ -87,7 +107,7 @@ function ContactForm({ initialSubject }: { initialSubject: string }) {
           required
           rows={5}
           className="sales-field"
-          placeholder="What happens when a new lead comes in today?"
+          placeholder="What should the software do, and how will you know it works?"
         />
       </div>
       {status === 'error' && (
@@ -99,7 +119,7 @@ function ContactForm({ initialSubject }: { initialSubject: string }) {
       <p className="text-sm text-slate-600 dark:text-slate-300">
         We use these details to respond to your inquiry. <Link href="/privacy" className="font-medium underline">Privacy policy</Link>
       </p>
-      <button type="submit" disabled={status === 'loading'} className="sales-button">
+      <button type="submit" disabled={!ready || status === 'loading'} className="sales-button">
         {status === 'loading' ? 'Sending…' : 'Send inquiry'}
       </button>
     </form>
@@ -110,32 +130,30 @@ function ContactContent() {
   const params = useSearchParams();
   const offer = getOffer(params.get('offer'));
   const activeTab = params.get('tab') === 'booking' ? 'booking' : 'message';
-  const messageHref = offer ? `/contact?offer=${offer.id}` : '/contact';
-  const bookingHref = offer ? `${messageHref}&tab=booking` : consultationHref;
-
-  if (previewReadOnly) {
-    return (
-      <div className="container-custom py-14">
-        <h1 className="text-4xl font-semibold">Contact Helpables</h1>
-        <p className="mt-4">This preview is read-only. Messages and bookings are disabled.</p>
-      </div>
-    );
-  }
+  const fromStorefront = Object.entries(storefrontTags).every(([key, value]) => params.get(key) === value);
+  const query = new URLSearchParams(fromStorefront ? storefrontTags : {});
+  if (offer) query.set('offer', offer.id);
+  const messageQuery = query.toString();
+  const messageHref = messageQuery ? `/contact?${messageQuery}` : '/contact';
+  query.set('tab', 'booking');
+  const bookingHref = `/contact?${query}`;
 
   return (
     <div className="sales-hero min-h-[70vh] bg-[#f9faf9] dark:bg-[#0c1519]">
       <div className="container-custom grid gap-8 py-14 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
         <div>
           <h1 className="max-w-lg text-4xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-5xl">
-            {offer?.title || 'Tell us about your workflow'}
+            {offer?.title || 'Tell us about your project'}
           </h1>
           <p className="mt-4 max-w-lg text-lg leading-8 text-slate-600 dark:text-slate-300">
-            {offer?.description || 'Tell us where leads get stuck today. We can discuss one workflow and agree what a useful next step would look like.'}
+            {offer?.description || 'Tell us what you need to build, how your team works today, and what would make a first milestone useful.'}
           </p>
-          {offer && <p className="mt-4 font-semibold text-slate-800 dark:text-slate-100">{offer.price} USD {offer.basis} · indicative</p>}
-          <a className="mt-6 inline-flex font-semibold text-emerald-800 hover:underline dark:text-emerald-300" href="mailto:support@helpables.org">
-            support@helpables.org
-          </a>
+          {offer && <p className="mt-4 font-semibold text-slate-800 dark:text-slate-100">{offer.price} USD · {offer.basis}</p>}
+          {!previewReadOnly && (
+            <a className="mt-6 inline-flex font-semibold text-emerald-800 hover:underline dark:text-emerald-300" href="mailto:support@helpables.org">
+              support@helpables.org
+            </a>
+          )}
         </div>
 
         <section aria-label="Contact options" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-[#101e22] sm:p-7">
@@ -155,10 +173,16 @@ function ContactContent() {
               </Link>
             ))}
           </div>
-          <div hidden={activeTab !== 'message'}>
-            <ContactForm key={offer?.id ?? 'general'} initialSubject={offer?.subject ?? ''} />
-          </div>
-          {activeTab === 'booking' && <CalendlyWidget />}
+          {previewReadOnly ? (
+            <p className="text-sm text-slate-600 dark:text-slate-300">This preview is read-only. Messages and bookings are disabled.</p>
+          ) : (
+            <>
+              <div hidden={activeTab !== 'message'}>
+                <ContactForm key={offer?.id ?? 'general'} initialSubject={offer?.subject ?? ''} fromStorefront={fromStorefront} />
+              </div>
+              {activeTab === 'booking' && <CalendlyWidget attribution={fromStorefront ? storefrontTags : undefined} />}
+            </>
+          )}
         </section>
       </div>
     </div>
