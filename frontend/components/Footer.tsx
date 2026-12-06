@@ -66,6 +66,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="https://helpables.shop/" className="text-gray-400 hover:text-primary transition-colors">
+                  Store
+                </Link>
+              </li>
+              <li>
                 <Link href="/blog" className="text-gray-400 hover:text-primary transition-colors">
                   Blog
                 </Link>

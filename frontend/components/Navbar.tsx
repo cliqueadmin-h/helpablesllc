@@ -12,6 +12,7 @@ export default function Navbar() {
   const navLinks = [
     { href: '/#workflow-demo', label: 'Demo' },
     { href: '/services', label: 'Services' },
+    { href: 'https://helpables.shop/', label: 'Store' },
     { href: '/blog', label: 'Blog' },
     { href: '/contact', label: 'Contact' },
   ];
