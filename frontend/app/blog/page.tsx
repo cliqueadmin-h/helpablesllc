@@ -45,7 +45,7 @@ export default async function BlogPage() {
                       <div className="relative w-full h-48 overflow-hidden">
                         <Image
                           src={coverImageUrl}
-                          alt={blog.attributes.title}
+                          alt={blog.attributes.coverImage?.data?.attributes?.alternativeText || blog.attributes.title}
                           fill
                           className="object-cover group-hover:scale-110 transition-transform duration-300"
                           unoptimized

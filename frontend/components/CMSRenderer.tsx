@@ -1,4 +1,5 @@
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 interface CMSRendererProps {
   content: string;
@@ -9,6 +10,7 @@ export default function CMSRenderer({ content, className = '' }: CMSRendererProp
   return (
     <div className={`prose prose-lg max-w-none dark:prose-invert ${className}`}>
       <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
         components={{
           h1: ({ node, ...props }) => (
             <h1 className="text-4xl font-heading font-bold text-dark dark:text-white mb-6 mt-8 first:mt-0" {...props} />
@@ -55,8 +57,13 @@ export default function CMSRenderer({ content, className = '' }: CMSRendererProp
           hr: ({ node, ...props }) => (
             <hr className="border-gray-300 dark:border-gray-600 my-8" {...props} />
           ),
-          img: ({ node, ...props }) => (
-            <img className="rounded-lg shadow-md my-6 w-full" {...props} />
+          table: ({ node, ...props }) => (
+            <div className="my-6 overflow-x-auto" role="region" aria-label="Article table" tabIndex={0}>
+              <table className="my-0 w-full min-w-[26rem] text-left text-sm" {...props} />
+            </div>
+          ),
+          img: ({ node, alt, ...props }) => (
+            <img className="rounded-lg shadow-md my-6 w-full" alt={alt ?? ''} {...props} />
           ),
         }}
       >
