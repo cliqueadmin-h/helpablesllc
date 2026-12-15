@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { CapabilitySection, ConsultationSection, FaqSection, PricingSection } from '@/components/SalesSections';
 import { consultationHref } from '@/lib/sales-offer';
@@ -6,7 +7,7 @@ export default function Home() {
   return (
     <div className="bg-[#f9faf9] dark:bg-[#0c1519]">
       <section className="sales-hero">
-        <div className="container-custom py-14 sm:py-20 lg:py-24">
+        <div className="container-custom grid items-center gap-9 py-10 sm:py-14 lg:grid-cols-2 lg:gap-12 lg:py-20">
           <div>
             <p className="mb-4 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
               For startups, solopreneurs, and small teams
@@ -26,6 +27,23 @@ export default function Home() {
               </a>
             </div>
           </div>
+          <Link
+            href="/work/autocare"
+            className="group block overflow-hidden rounded-2xl border border-emerald-800/30 bg-white shadow-xl transition hover:border-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600 dark:border-emerald-300/30 dark:bg-[#102621]"
+          >
+            <div className="flex items-center justify-between gap-2 px-5 py-4 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+              <span>Featured client project</span>
+              <span>5 min video</span>
+            </div>
+            <Image src="/work/autocare.jpg" alt="Customer and technician views of the AutoCare service visit" width={1280} height={720} priority unoptimized className="w-full" />
+            <div className="p-5 sm:p-6">
+              <h2 className="text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">AutoCare · From booking to pickup</h2>
+              <p className="mt-2 leading-6 text-slate-600 dark:text-slate-300">See how a repair team can keep a pickup promise when a part runs late.</p>
+              <span className="mt-4 inline-flex items-center gap-2 font-semibold text-emerald-800 group-hover:underline dark:text-emerald-300">
+                Watch the project walkthrough <span aria-hidden="true">→</span>
+              </span>
+            </div>
+          </Link>
         </div>
       </section>
 
