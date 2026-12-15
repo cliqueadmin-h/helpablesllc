@@ -25,6 +25,12 @@
       "type": "text",
       "maxLength": 300
     },
+    "subtitle": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
     "body": {
       "type": "richtext",
       "required": true

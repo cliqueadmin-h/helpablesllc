@@ -3,6 +3,8 @@ import { getEntries } from '@/lib/cms';
 
 const BASE_URL = 'https://helpables.io';
 
+export const revalidate = 60;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     {

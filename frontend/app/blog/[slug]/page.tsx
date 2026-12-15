@@ -7,6 +7,8 @@ import type { Metadata } from 'next';
 
 export const revalidate = 60;
 
+const blogUrl = (slug: string) => `https://helpables.io/blog/${slug}`;
+
 interface BlogPostPageProps {
   params: {
     slug: string;
@@ -30,15 +32,27 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     };
   }
 
-  const imageUrl = getStrapiImageUrl(blog.attributes.coverImage);
+  const { title, excerpt, coverImage, author, publishedAt, tags } = blog.attributes;
+  const url = blogUrl(blog.attributes.slug);
+  const imageUrl = getStrapiImageUrl(coverImage);
+  const description = excerpt || title;
 
   return {
-    title: `${blog.attributes.title} - Helpables LLC`,
-    description: blog.attributes.excerpt || blog.attributes.title,
+    title: `${title} - Helpables LLC`,
+    description,
+    alternates: { canonical: url },
+    authors: author ? [{ name: author }] : undefined,
+    keywords: tags?.split(',').map((tag: string) => tag.trim()).filter(Boolean),
     openGraph: {
-      title: blog.attributes.title,
-      description: blog.attributes.excerpt || blog.attributes.title,
-      images: imageUrl ? [imageUrl] : [],
+      type: 'article',
+      url,
+      title,
+      description,
+      publishedTime: publishedAt,
+      authors: author ? [author] : undefined,
+      images: imageUrl
+        ? [{ url: imageUrl, alt: coverImage?.data?.attributes?.alternativeText || title }]
+        : [],
     },
   };
 }
@@ -50,10 +64,28 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     notFound();
   }
 
-  const coverImageUrl = getStrapiImageUrl(blog.attributes.coverImage);
+  const { title, subtitle, excerpt, coverImage, author, createdAt, publishedAt, updatedAt } = blog.attributes;
+  const coverImageUrl = getStrapiImageUrl(coverImage);
+  const coverAlt = coverImage?.data?.attributes?.alternativeText || title;
+  const articleSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description: excerpt,
+    author: author ? { '@type': 'Person', name: author } : undefined,
+    publisher: { '@type': 'Organization', name: 'Helpables LLC' },
+    datePublished: publishedAt || createdAt,
+    dateModified: updatedAt,
+    mainEntityOfPage: blogUrl(blog.attributes.slug),
+    image: coverImageUrl ? [coverImageUrl] : undefined,
+  };
 
   return (
     <article className="min-h-screen bg-light dark:bg-gray-900">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema).replace(/</g, '\\u003c') }}
+      />
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-primary to-secondary text-white py-20">
         <div className="container-custom">
@@ -77,13 +109,14 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <h1 className="text-4xl md:text-5xl font-heading font-bold mb-6 max-w-4xl">
             {blog.attributes.title}
           </h1>
-          {blog.attributes.excerpt && (
+          {(subtitle || excerpt) && (
             <p className="text-xl text-white/90 mb-4 max-w-3xl">
-              {blog.attributes.excerpt}
+              {subtitle || excerpt}
             </p>
           )}
           <div className="text-white/80 text-lg">
-            {formatDate(blog.attributes.createdAt)}
+            {author && <span className="block">By {author}</span>}
+            <time dateTime={publishedAt || createdAt}>{formatDate(publishedAt || createdAt)}</time>
           </div>
           {blog.attributes.tags && (
             <div className="flex flex-wrap gap-2 mt-6">
@@ -103,10 +136,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       {/* Cover Image */}
       {coverImageUrl && (
         <div className="container-custom -mt-16 mb-12">
-          <div className="relative w-full h-96 rounded-2xl overflow-hidden shadow-2xl">
+          <div className="relative w-full aspect-[1200/630] rounded-2xl overflow-hidden shadow-2xl">
             <Image
               src={coverImageUrl}
-              alt={blog.attributes.title}
+              alt={coverAlt}
               fill
               className="object-cover"
               priority
@@ -119,7 +152,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       {/* Content */}
       <section className="py-12">
         <div className="container-custom max-w-4xl">
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 md:p-12">
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-4 sm:p-8 md:p-12">
             <CMSRenderer content={blog.attributes.body} />
           </div>
         </div>
