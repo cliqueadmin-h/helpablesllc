@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import AutoCareGallery from './AutoCareGallery';
 import Link from 'next/link';
 import { consultationHref } from '@/lib/sales-offer';
 
@@ -39,7 +40,10 @@ export default function AutoCareProject() {
               Helpables built and deployed seven connected apps for an automotive service provider. The team can find another part, adjust the schedule and keep the customer informed without changing the approved price.
             </p>
             <p className="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-300">We use the name AutoCare to protect our client’s identity. The video uses example visit details to show the workflow.</p>
-            <Link className="sales-button mt-6" href={consultationHref}>Discuss your workflow <span aria-hidden="true">→</span></Link>
+            <div className="mt-6 flex flex-wrap items-center gap-5">
+              <a className="sales-button" href="#apps">Explore 24 screens <span aria-hidden="true">↓</span></a>
+              <Link className="font-semibold underline underline-offset-4" href={consultationHref}>Discuss your workflow</Link>
+            </div>
           </div>
           <figure className="min-w-0">
             <video aria-label="AutoCare project walkthrough" aria-describedby="video-description" className="aspect-video w-full rounded-2xl bg-black shadow-xl" width="1280" height="720" controls playsInline preload="none" poster={poster}>
@@ -52,6 +56,7 @@ export default function AutoCareProject() {
             </figcaption>
           </figure>
         </header>
+        <AutoCareGallery />
         <section className="my-12 rounded-2xl bg-[#0b352d] p-6 text-white sm:p-10">
           <h2 className="text-3xl font-semibold tracking-tight">Outcome as a Service in the workshop</h2>
           <p className="mt-4 max-w-4xl text-lg leading-8 text-emerald-50">A customer wants to know when the car will be ready and what it will cost. Those two commitments guide the work. The shop’s own agents look for alternatives when a delay threatens either one. Employees decide which plan to use, and the customer decides what work to approve.</p>
