@@ -1,6 +1,6 @@
 import type { Metadata, ResolvingMetadata } from 'next';
 import Link from 'next/link';
-import { CapabilitySection, ConsultationSection, FaqSection, PricingSection } from '@/components/SalesSections';
+import { CapabilitySection, ConsultationSection, FaqSection, OutcomeSection, OzSSection } from '@/components/SalesSections';
 import { consultationHref } from '@/lib/sales-offer';
 
 export async function generateMetadata(
@@ -8,8 +8,8 @@ export async function generateMetadata(
   parent: ResolvingMetadata,
 ): Promise<Metadata> {
   const { openGraph } = await parent;
-  const title = 'AI Engineering Packages and Pricing | Helpables';
-  const description = 'Compare scoped AI engineering packages for small teams, from a $49 roadmap to prototypes, automation, agent workflows, and support.';
+  const title = 'Outcome-led AI & Software Solutions | Helpables';
+  const description = 'Explore outcome-led software engineering, sovereign intelligence, automation, reliable AI agents and modernization tailored to your business.';
 
   return {
     title,
@@ -25,17 +25,18 @@ export default function ServicesPage() {
       <section className="sales-hero">
         <div className="container-custom py-14 sm:py-20">
           <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-6xl">
-            AI engineering services and pricing
+            Engineering for the outcomes that matter.
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-            Start with one milestone and a clear price. Choose a blueprint, prototype, workflow, or feature with defined deliverables and acceptance checks.
+            Choose the business problem, not a software package. We design the right combination of custom software, existing platforms and AI, then agree on how delivery will be measured.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-4">
-            <Link href={consultationHref} className="sales-button">Discuss a project <span aria-hidden="true">→</span></Link>
+            <Link href={consultationHref} className="sales-button">Define your outcome <span aria-hidden="true">→</span></Link>
           </div>
         </div>
       </section>
-      <PricingSection />
+      <OutcomeSection />
+      <OzSSection />
       <CapabilitySection />
       <FaqSection />
       <ConsultationSection />

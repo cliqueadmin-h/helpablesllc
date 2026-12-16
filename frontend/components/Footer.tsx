@@ -23,7 +23,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-gray-400 mb-4 max-w-md">
-              AI-native software engineering for startups, solopreneurs, and small teams.
+              Outcomes as Services (OzS). AI-native engineering built around measurable results, adaptability and customer control.
             </p>
             <div className="flex space-x-4">
               <a
@@ -62,12 +62,17 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/services" className="text-gray-400 hover:text-primary transition-colors">
-                  Services & pricing
+                  Solutions
                 </Link>
               </li>
               <li>
                 <Link href="https://helpables.shop/" className="text-gray-400 hover:text-primary transition-colors">
-                  Store
+                  Store & resources
+                </Link>
+              </li>
+              <li>
+                <Link href="/#ozs" className="text-gray-400 hover:text-primary transition-colors">
+                  Our OzS approach
                 </Link>
               </li>
               <li>

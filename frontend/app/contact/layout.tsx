@@ -9,7 +9,7 @@ export async function generateMetadata(
 
   return {
     title: "Contact Helpables | Book a Consultation",
-    description: "Send a project inquiry or book a free 30-minute consultation with Helpables.",
+    description: "Discuss your business outcome, success measures, ownership needs and an appropriate engineering engagement.",
     alternates: { canonical: '/contact' },
     openGraph: { ...openGraph, url: '/contact' },
   };

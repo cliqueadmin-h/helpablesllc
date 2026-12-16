@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState, Suspense, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import CalendlyWidget from '@/components/CalendlyWidget';
-import { getOffer } from '@/lib/sales-offer';
+import { getOffer, outcomes } from '@/lib/sales-offer';
 
 const previewReadOnly = process.env.NEXT_PUBLIC_PREVIEW_READ_ONLY === '1';
 const cmsUrl = process.env.NEXT_PUBLIC_STRAPI_URL
@@ -100,14 +100,14 @@ function ContactForm({ initialSubject, fromStorefront }: { initialSubject: strin
         ))}
       </div>
       <div>
-        <label htmlFor="message" className="mb-2 block text-sm font-semibold">What would you like to improve?</label>
+        <label htmlFor="message" className="mb-2 block text-sm font-semibold">What business outcome would you like to achieve?</label>
         <textarea
           id="message"
           name="message"
           required
           rows={5}
           className="sales-field"
-          placeholder="What should the software do, and how will you know it works?"
+          placeholder="Describe the current process, the result you need, and how you would measure success. Include any data, ownership or access requirements."
         />
       </div>
       {status === 'error' && (
@@ -129,6 +129,7 @@ function ContactForm({ initialSubject, fromStorefront }: { initialSubject: strin
 function ContactContent() {
   const params = useSearchParams();
   const offer = getOffer(params.get('offer'));
+  const outcome = outcomes.find(item => item.id === offer?.id);
   const activeTab = params.get('tab') === 'booking' ? 'booking' : 'message';
   const fromStorefront = Object.entries(storefrontTags).every(([key, value]) => params.get(key) === value);
   const query = new URLSearchParams(fromStorefront ? storefrontTags : {});
@@ -143,12 +144,11 @@ function ContactContent() {
       <div className="container-custom grid gap-8 py-14 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
         <div>
           <h1 className="max-w-lg text-4xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-5xl">
-            {offer?.title || 'Tell us about your project'}
+            {outcome?.title || 'What outcome can we help you achieve?'}
           </h1>
           <p className="mt-4 max-w-lg text-lg leading-8 text-slate-600 dark:text-slate-300">
-            {offer?.description || 'Tell us what you need to build, how your team works today, and what would make a first milestone useful.'}
+            {outcome?.outcome || 'Tell us what needs to change in your business. We’ll explore an appropriate solution and agree on scope, success measures, ownership and commercial terms before work starts.'}
           </p>
-          {offer && <p className="mt-4 font-semibold text-slate-800 dark:text-slate-100">{offer.price} USD · {offer.basis}</p>}
           {!previewReadOnly && (
             <a className="mt-6 inline-flex font-semibold text-emerald-800 hover:underline dark:text-emerald-300" href="mailto:support@helpables.org">
               support@helpables.org
@@ -160,7 +160,7 @@ function ContactContent() {
           <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="How to contact us">
             {([
               ['message', 'Send an inquiry', messageHref],
-              ['booking', 'Book a free call', bookingHref],
+              ['booking', 'Book a discovery call', bookingHref],
             ] as const).map(([value, label, href]) => (
               <Link
                 key={value}
@@ -178,7 +178,7 @@ function ContactContent() {
           ) : (
             <>
               <div hidden={activeTab !== 'message'}>
-                <ContactForm key={offer?.id ?? 'general'} initialSubject={offer?.subject ?? ''} fromStorefront={fromStorefront} />
+                <ContactForm key={offer?.id ?? 'general'} initialSubject={outcome ? `${outcome.title} inquiry` : offer?.subject ?? ''} fromStorefront={fromStorefront} />
               </div>
               {activeTab === 'booking' && <CalendlyWidget attribution={fromStorefront ? storefrontTags : undefined} />}
             </>
