@@ -10,8 +10,8 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   const navLinks = [
-    { href: '/services', label: 'Services & pricing' },
-    { href: 'https://helpables.shop/', label: 'Store' },
+    { href: '/services', label: 'Solutions' },
+    { href: '/#ozs', label: 'Our approach' },
     { href: '/blog', label: 'Blog' },
     { href: '/contact', label: 'Contact' },
   ];
@@ -50,7 +50,7 @@ export default function Navbar() {
               href="/contact?tab=booking" 
               className="sales-button py-2 text-sm"
             >
-              Book a free call
+              Discuss your outcome
             </Link>
           </div>
 
@@ -106,7 +106,7 @@ export default function Navbar() {
               className="sales-button py-2 text-sm"
               onClick={() => setIsOpen(false)}
             >
-              Book a free call
+              Discuss your outcome
             </Link>
           </motion.div>
         )}

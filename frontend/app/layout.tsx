@@ -16,8 +16,8 @@ const poppins = Poppins({
   display: "swap",
 });
 
-const title = "Helpables | Affordable AI & Software Engineering";
-const description = "AI-native software engineering for startups and small businesses. Explore scoped automation, prototypes, AI agents, and a $49 discovery blueprint.";
+const title = "Helpables | Outcomes as Services (OzS) & AI Engineering";
+const description = "Outcome-led AI and software engineering. Build adaptable systems, retain control of business data and measure the results that matter.";
 
 export const metadata: Metadata = {
   title,
