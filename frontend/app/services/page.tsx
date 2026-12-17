@@ -53,7 +53,6 @@ export default async function ServicesPage() {
                   <Link className="font-semibold text-emerald-800 underline-offset-4 hover:underline dark:text-emerald-300" href={'/services/' + attributes.slug}>
                     {attributes.title}
                   </Link>
-                  {attributes.shortSummary && <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{attributes.shortSummary}</p>}
                 </li>
               ))}
             </ul>
