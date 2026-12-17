@@ -27,6 +27,7 @@ export async function generateMetadata() {
   return {
     title: privacy?.attributes?.title || 'Privacy Policy | Helpables',
     description: privacy?.attributes?.metaDescription || 'Our privacy policy explains how we collect, use, and protect your personal information.',
+    alternates: { canonical: '/privacy' },
     robots: {
       index: true,
       follow: true,
