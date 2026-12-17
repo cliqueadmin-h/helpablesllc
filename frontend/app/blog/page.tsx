@@ -7,12 +7,14 @@ import { formatDate } from '@/lib/cms';
 export const metadata: Metadata = {
   title: 'Blog - Helpables LLC',
   description: 'Read our latest articles on technology, business transformation, and innovation.',
+  alternates: { canonical: '/blog' },
+  openGraph: { url: '/blog', title: 'Blog - Helpables LLC', description: 'Read our latest articles on technology, business transformation, and innovation.' },
 };
 
 export const revalidate = 60;
 
 export default async function BlogPage() {
-  const blogs = await getEntries('blogs', { sort: 'createdAt:desc' });
+  const blogs = await getEntries('blogs', { sort: 'createdAt:desc', pagination: { pageSize: 100 } });
 
   return (
     <div className="min-h-screen bg-light dark:bg-gray-900">

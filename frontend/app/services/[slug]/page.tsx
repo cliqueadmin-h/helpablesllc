@@ -1,3 +1,4 @@
+import type { Metadata, ResolvingMetadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -46,7 +47,7 @@ async function getService(slug: string): Promise<Service | null> {
   }
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }) {
+export async function generateMetadata({ params }: { params: { slug: string } }, parent: ResolvingMetadata): Promise<Metadata> {
   const service = await getService(params.slug);
 
   if (!service) {
@@ -55,9 +56,15 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     };
   }
 
+  const title = `${service.attributes.title} | Helpables LLC`;
+  const description = service.attributes.shortSummary || service.attributes.description;
+  const canonical = `/services/${service.attributes.slug}`;
+  const { openGraph } = await parent;
   return {
-    title: `${service.attributes.title} | Helpables LLC`,
-    description: service.attributes.shortSummary || service.attributes.description,
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: { ...openGraph, title, description, url: canonical },
   };
 }
 
