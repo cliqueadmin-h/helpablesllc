@@ -1,3 +1,4 @@
+import { teammates } from '@/lib/teammates';
 import { MetadataRoute } from 'next';
 import { getEntries } from '@/lib/cms';
 
@@ -7,6 +8,7 @@ export const revalidate = 60;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
+    ...teammates.map(({ id }) => ({ url: `${BASE_URL}/solutions/${id}`, changeFrequency: 'monthly' as const, priority: 0.8 })),
     {
       url: BASE_URL,
       changeFrequency: 'weekly',

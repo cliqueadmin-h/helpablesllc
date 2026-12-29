@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState, Suspense, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { teammateById } from '@/lib/teammates';
 import CalendlyWidget from '@/components/CalendlyWidget';
 import { getOffer, outcomes } from '@/lib/sales-offer';
 
@@ -129,11 +130,13 @@ function ContactForm({ initialSubject, fromStorefront }: { initialSubject: strin
 function ContactContent() {
   const params = useSearchParams();
   const offer = getOffer(params.get('offer'));
-  const outcome = outcomes.find(item => item.id === offer?.id);
+  const team = offer ? undefined : teammateById(params.get('team'));
+  const outcome = team ?? outcomes.find(item => item.id === offer?.id);
   const activeTab = params.get('tab') === 'booking' ? 'booking' : 'message';
   const fromStorefront = Object.entries(storefrontTags).every(([key, value]) => params.get(key) === value);
   const query = new URLSearchParams(fromStorefront ? storefrontTags : {});
   if (offer) query.set('offer', offer.id);
+  if (team) query.set('team', team.id);
   const messageQuery = query.toString();
   const messageHref = messageQuery ? `/contact?${messageQuery}` : '/contact';
   query.set('tab', 'booking');
@@ -178,7 +181,7 @@ function ContactContent() {
           ) : (
             <>
               <div hidden={activeTab !== 'message'}>
-                <ContactForm key={offer?.id ?? 'general'} initialSubject={outcome ? `${outcome.title} inquiry` : offer?.subject ?? ''} fromStorefront={fromStorefront} />
+                <ContactForm key={team?.id ?? offer?.id ?? 'general'} initialSubject={outcome ? `${outcome.title} inquiry` : offer?.subject ?? ''} fromStorefront={fromStorefront} />
               </div>
               {activeTab === 'booking' && <CalendlyWidget attribution={fromStorefront ? storefrontTags : undefined} />}
             </>
